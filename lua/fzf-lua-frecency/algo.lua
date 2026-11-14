@@ -5,7 +5,9 @@ local decay_rate = math.log(2) / half_life_sec
 
 --- @param date_in_sec number | nil
 local _get_pretty_date = function(date_in_sec)
-  if not date_in_sec then return "nil" end
+  if not date_in_sec then
+    return "nil"
+  end
   return os.date("%Y-%m-%d %H:%M:%S", date_in_sec)
 end
 
@@ -55,9 +57,11 @@ end
 --- @param opts UpdateFileScoreOpts
 M.update_file_score = function(filename, opts)
   local now = M._now()
-  if not assert_field(filename, "filename")
-      or not assert_field(opts, "opts")
-      or not assert_field(opts.update_type, "opts.update_type") then
+  if
+    not assert_field(filename, "filename")
+    or not assert_field(opts, "opts")
+    or not assert_field(opts.update_type, "opts.update_type")
+  then
     return
   end
 
@@ -101,7 +105,7 @@ M.update_file_score = function(filename, opts)
       local score = 0
       local date_at_score_one = dated_files[db_index][filename]
       if date_at_score_one then
-        score = M.compute_score { now = now, date_at_score_one = date_at_score_one, }
+        score = M.compute_score { now = now, date_at_score_one = date_at_score_one }
       end
       local updated_score = score + 1
       if debug then
@@ -113,7 +117,7 @@ M.update_file_score = function(filename, opts)
         h.notify_debug("updated_score: %s", updated_score)
       end
 
-      return M.compute_date_at_score_one { now = now, score = updated_score, }
+      return M.compute_date_at_score_one { now = now, score = updated_score }
     end
 
     return nil
@@ -124,13 +128,14 @@ M.update_file_score = function(filename, opts)
   end
 
   dated_files[db_index][filename] = updated_date_at_score_one
-  fs.write { path = dated_files_path, data = dated_files, encode = true, }
+  fs.write { path = dated_files_path, data = dated_files, encode = true }
 
   --- @type ScoredFile[]
   local scored_files = {}
   local updated_dated_files = {}
   for dated_file_entry, date_at_one_point_entry in pairs(dated_files[db_index]) do
-    local recomputed_score = M.compute_score { now = now, date_at_score_one = date_at_one_point_entry, }
+    local recomputed_score =
+      M.compute_score { now = now, date_at_score_one = date_at_one_point_entry }
 
     local should_insert = (function()
       if stat_file then
@@ -142,7 +147,7 @@ M.update_file_score = function(filename, opts)
     end)()
 
     if should_insert then
-      table.insert(scored_files, { filename = dated_file_entry, score = recomputed_score, })
+      table.insert(scored_files, { filename = dated_file_entry, score = recomputed_score })
       updated_dated_files[dated_file_entry] = date_at_one_point_entry
     end
   end

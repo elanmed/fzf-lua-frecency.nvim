@@ -43,7 +43,10 @@ M.write = function(opts)
   -- io.open won't throw
   local file = io.open(opts.path, opts.encode and "wb" or "w")
   if file == nil then
-    h.notify_error("ERROR: io.open failed to open the file created with vim.fn.mkdir at path: %s", opts.path)
+    h.notify_error(
+      "ERROR: io.open failed to open the file created with vim.fn.mkdir at path: %s",
+      opts.path
+    )
     return
   end
 

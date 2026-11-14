@@ -23,7 +23,9 @@ local M = {}
 
 --- @param opts? SetupOpts
 M.setup = function(opts)
-  if M._did_setup then return end
+  if M._did_setup then
+    return
+  end
   M._did_setup = true
 
   -- creates the FzfLua global object
@@ -34,7 +36,10 @@ M.setup = function(opts)
   local debug = h.default(opts.debug, h.default_opts.debug)
   local stat_file = h.default(opts.stat_file, h.default_opts.stat_file)
 
-  FzfLua.register_extension("frecency", M.frecency, vim.tbl_deep_extend("keep", opts, {
+  FzfLua.register_extension(
+    "frecency",
+    M.frecency,
+    vim.tbl_deep_extend("keep", opts, {
       -- fzf-lua-frecency specific defaults
       cwd_only = false,
       all_files = nil,
@@ -59,7 +64,7 @@ M.setup = function(opts)
       },
       winopts = {
         title = " Frecency ",
-        preview = { winopts = { cursorline = false, }, },
+        preview = { winopts = { cursorline = false } },
       },
       -- tell fzf to ignore fuzzy matching anything before the filename
       -- by adding a "--delimiter=utils.nbsp|--nth=-1.." to fzf_opts
@@ -67,9 +72,11 @@ M.setup = function(opts)
       -- searches like "^init.lua"
       _fzf_nth_devicons = true,
       -- display cwd (if different) and action (ctrl-x) headers
-      _headers = { "cwd", "actions", },
+      _headers = { "cwd", "actions" },
       -- inherit actions from the users' setup/global `actions.files`
-      _actions = function() return FzfLua.config.globals.actions.files end,
+      _actions = function()
+        return FzfLua.config.globals.actions.files
+      end,
       actions = {
         ["ctrl-x"] = {
           fn = function(selected, o)
@@ -89,11 +96,12 @@ M.setup = function(opts)
         },
       },
     }),
-    true)
+    true
+  )
 
   local timer_id = nil
   vim.api.nvim_create_autocmd("BufEnter", {
-    group = vim.api.nvim_create_augroup("FzfLuaFrecency", { clear = true, }),
+    group = vim.api.nvim_create_augroup("FzfLuaFrecency", { clear = true }),
     callback = function(ev)
       if timer_id then
         vim.fn.timer_stop(timer_id)
@@ -101,13 +109,19 @@ M.setup = function(opts)
 
       local current_win = vim.api.nvim_get_current_win()
       local is_normal_win = vim.api.nvim_win_get_config(current_win).relative == ""
-      if not is_normal_win then return end
+      if not is_normal_win then
+        return
+      end
 
-      local is_normal_buf = vim.api.nvim_get_option_value("buftype", { buf = ev.buf, }) == ""
-      if not is_normal_buf then return end
+      local is_normal_buf = vim.api.nvim_get_option_value("buftype", { buf = ev.buf }) == ""
+      if not is_normal_buf then
+        return
+      end
 
       local bname = vim.api.nvim_buf_get_name(ev.buf)
-      if bname == "" then return end
+      if bname == "" then
+        return
+      end
 
       timer_id = vim.fn.timer_start(1000, function()
         algo.update_file_score(vim.fs.normalize(bname), {
@@ -127,7 +141,9 @@ M.frecency = function(opts)
   M.setup()
 
   opts = FzfLua.config.normalize_opts(opts, "frecency")
-  if not opts then return end
+  if not opts then
+    return
+  end
 
   opts.cwd = h.default(opts.cwd, vim.uv.cwd())
   local db_dir = h.default(opts.db_dir, h.default_opts.db_dir)
@@ -160,30 +176,37 @@ M.frecency = function(opts)
   -- RPC worked fine on linux, but was hanging on mac - specifically vim.rpcrequest
   -- using basic string interpolation works well since all the opts that are used
   -- can be stringified
-  opts.fn_transform = string.format([[
+  opts.fn_transform = string.format(
+    [[
     vim.opt.runtimepath:append("%s")
     local rpc_opts = vim.mpack.decode(%q)
     return require "fzf-lua-frecency.fn_transform".get_fn_transform(rpc_opts)
-  ]], __RTP__, vim.mpack.encode(encodeable_opts))
+  ]],
+    __RTP__,
+    vim.mpack.encode(encodeable_opts)
+  )
 
-  opts.cmd = opts.cmd or (function()
-    local cat_cmd = table.concat({
-      h.IS_WINDOWS and "type" or "cat",
-      vim.fn.shellescape(h.get_native_filepath(sorted_files_path)),
-      "2>" .. (h.IS_WINDOWS and "nul" or "/dev/null"), -- in case the file doesn't exist
-    }, " ")
-    if not all_files then
-      return cat_cmd
-    end
+  opts.cmd = opts.cmd
+    or (function()
+      local cat_cmd = table.concat({
+        h.IS_WINDOWS and "type" or "cat",
+        vim.fn.shellescape(h.get_native_filepath(sorted_files_path)),
+        "2>" .. (h.IS_WINDOWS and "nul" or "/dev/null"), -- in case the file doesn't exist
+      }, " ")
+      if not all_files then
+        return cat_cmd
+      end
 
-    local all_files_cmd = require "fzf-lua.providers.files".get_files_cmd(opts)
-    if not all_files_cmd then return cat_cmd end
+      local all_files_cmd = require("fzf-lua.providers.files").get_files_cmd(opts)
+      if not all_files_cmd then
+        return cat_cmd
+      end
 
-    return ("%s %s %s"):format(cat_cmd, h.IS_WINDOWS and "&&" or ";", all_files_cmd)
-  end)()
+      return ("%s %s %s"):format(cat_cmd, h.IS_WINDOWS and "&&" or ";", all_files_cmd)
+    end)()
 
   -- set title flags (h|i|f) based on hidden/no-ignore/follow flags
-  opts = FzfLua.core.set_title_flags(opts, { "cmd", })
+  opts = FzfLua.core.set_title_flags(opts, { "cmd" })
   return FzfLua.fzf_exec(opts.cmd, opts)
 end
 

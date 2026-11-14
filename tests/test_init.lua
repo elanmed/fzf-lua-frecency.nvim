@@ -60,11 +60,15 @@ end
 T["#clear_db"] = MiniTest.new_set {
   hooks = {
     pre_case = function()
-      local now = os.time { year = 2025, month = 1, day = 1, hour = 0, min = 0, sec = 0, }
-      local now_after_30_min = os.time { year = 2025, month = 1, day = 1, hour = 0, min = 30, sec = 0, }
+      local now = os.time { year = 2025, month = 1, day = 1, hour = 0, min = 0, sec = 0 }
+      local now_after_30_min =
+        os.time { year = 2025, month = 1, day = 1, hour = 0, min = 30, sec = 0 }
 
       write_file(sorted_files_path, "file_1.txt\nfile")
-      write_file(dated_files_path, vim.mpack.encode { [db_index] = { file_1 = now, file_2 = now_after_30_min, }, })
+      write_file(
+        dated_files_path,
+        vim.mpack.encode { [db_index] = { file_1 = now, file_2 = now_after_30_min } }
+      )
       write_file(existing_file_path, "existing content")
     end,
     post_case = function()
@@ -73,43 +77,21 @@ T["#clear_db"] = MiniTest.new_set {
       os.remove(existing_file_path)
     end,
   },
-
 }
 T["#clear_db"]["deletes the cwd dir, dated-files.mpack, max-scores.mpack, and nothing else"] = function()
-  MiniTest.expect.equality(
-    vim.uv.fs_stat(sorted_files_path) ~= nil,
-    true
-  )
-  MiniTest.expect.equality(
-    vim.uv.fs_stat(dated_files_path) ~= nil,
-    true
-  )
-  MiniTest.expect.equality(
-    vim.uv.fs_stat(existing_file_path) ~= nil,
-    true
-  )
+  MiniTest.expect.equality(vim.uv.fs_stat(sorted_files_path) ~= nil, true)
+  MiniTest.expect.equality(vim.uv.fs_stat(dated_files_path) ~= nil, true)
+  MiniTest.expect.equality(vim.uv.fs_stat(existing_file_path) ~= nil, true)
 
   fzf_lua_frecency.clear_db {
     db_dir = db_dir,
   }
 
-  MiniTest.expect.equality(
-    vim.uv.fs_stat(sorted_files_path) == nil,
-    true
-  )
-  MiniTest.expect.equality(
-    vim.uv.fs_stat(dated_files_path) == nil,
-    true
-  )
+  MiniTest.expect.equality(vim.uv.fs_stat(sorted_files_path) == nil, true)
+  MiniTest.expect.equality(vim.uv.fs_stat(dated_files_path) == nil, true)
 
-  MiniTest.expect.equality(
-    vim.fn.isdirectory(db_dir),
-    h.vimscript_true
-  )
-  MiniTest.expect.equality(
-    vim.uv.fs_stat(existing_file_path) ~= nil,
-    true
-  )
+  MiniTest.expect.equality(vim.fn.isdirectory(db_dir), h.vimscript_true)
+  MiniTest.expect.equality(vim.uv.fs_stat(existing_file_path) ~= nil, true)
 end
 
 return T

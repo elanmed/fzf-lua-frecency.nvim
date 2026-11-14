@@ -11,8 +11,8 @@ local test_dir_a = vim.fs.joinpath(cwd, "test-dir-a")
 local windows_test_file = [[C:\path\to\windows-test-file.txt]]
 local normalized_windows_test_file = vim.fs.normalize(windows_test_file)
 
-local now = os.time { year = 2025, month = 1, day = 1, hour = 0, min = 0, sec = 0, }
-local now_after_30_min = os.time { year = 2025, month = 1, day = 1, hour = 0, min = 30, sec = 0, }
+local now = os.time { year = 2025, month = 1, day = 1, hour = 0, min = 0, sec = 0 }
+local now_after_30_min = os.time { year = 2025, month = 1, day = 1, hour = 0, min = 30, sec = 0 }
 
 local function create_file(path)
   vim.fn.mkdir(vim.fs.dirname(path), "p")
@@ -29,7 +29,9 @@ local os_time = os.time
 local function cleanup()
   os.time = os_time
 
-  _G.FzfLua.make_entry.file = function(filename, _) return filename end
+  _G.FzfLua.make_entry.file = function(filename, _)
+    return filename
+  end
   _G._fzf_lua_frecency_dated_files = nil
   _G._fzf_lua_frecency_EOF = nil
   vim.fn.delete(root_dir, "rf")
@@ -64,7 +66,9 @@ end
 
 T["#get_fn_transform"]["basic functionality"]["returns nil when FzfLua.make_entry.file returns nil"] = function()
   local original_make_entry = _G.FzfLua.make_entry.file
-  _G.FzfLua.make_entry.file = function() return nil end
+  _G.FzfLua.make_entry.file = function()
+    return nil
+  end
 
   local fn_transform = transform.get_fn_transform {
     stat_file = false,
@@ -103,7 +107,8 @@ T["#get_fn_transform"]["deduplicating"]["when _G._fzf_lua_frecency_EOF is false,
   local result = fn_transform(test_file_a, {})
   MiniTest.expect.no_equality(result, nil)
 end
-T["#get_fn_transform"]["deduplicating"]["when _G._fzf_lua_frecency_EOF is true"] = MiniTest.new_set()
+T["#get_fn_transform"]["deduplicating"]["when _G._fzf_lua_frecency_EOF is true"] =
+  MiniTest.new_set()
 T["#get_fn_transform"]["deduplicating"]["when _G._fzf_lua_frecency_EOF is true"]["should return an entry when the file is not in the db"] = function()
   local fn_transform = transform.get_fn_transform {
     stat_file = false,
@@ -117,7 +122,9 @@ T["#get_fn_transform"]["deduplicating"]["when _G._fzf_lua_frecency_EOF is true"]
   MiniTest.expect.no_equality(result, nil)
 end
 T["#get_fn_transform"]["deduplicating"]["when _G._fzf_lua_frecency_EOF is true"]["should return early when the file is in the db"] = function()
-  os.time = function() return now end
+  os.time = function()
+    return now
+  end
   algo.update_file_score(test_file_a, {
     db_dir = db_dir,
     update_type = "increase",
@@ -148,12 +155,8 @@ T["#get_fn_transform"]["deduplicating"]["when _G._fzf_lua_frecency_EOF is true"]
   )
   MiniTest.expect.equality(_G._fzf_lua_frecency_EOF, nil)
 
-  MiniTest.expect.equality(
-    fn_transform_without_windows_path("", {}),
-    nil
-  )
+  MiniTest.expect.equality(fn_transform_without_windows_path("", {}), nil)
   MiniTest.expect.equality(_G._fzf_lua_frecency_EOF, true)
-
 
   -- _G._fzf_lua_frecency_EOF=true and date_at_score_one=nil
   MiniTest.expect.equality(
@@ -161,7 +164,9 @@ T["#get_fn_transform"]["deduplicating"]["when _G._fzf_lua_frecency_EOF is true"]
     [[       C:\path\to\windows-test-file.txt]]
   )
 
-  os.time = function() return now end
+  os.time = function()
+    return now
+  end
   algo.update_file_score(normalized_windows_test_file, {
     stat_file = false, -- not created locally because its a windows-style path
     db_dir = db_dir,
@@ -195,7 +200,9 @@ T["#get_fn_transform"]["display_score"]["displays padded spaces for a file not i
 end
 
 T["#get_fn_transform"]["display_score"]["displays score for a file in the db"] = function()
-  os.time = function() return now end
+  os.time = function()
+    return now
+  end
 
   algo.update_file_score(test_file_a, {
     db_dir = db_dir,
@@ -214,12 +221,16 @@ T["#get_fn_transform"]["display_score"]["displays score for a file in the db"] =
 end
 
 T["#get_fn_transform"]["display_score"]["displays decayed score"] = function()
-  os.time = function() return now end
+  os.time = function()
+    return now
+  end
   algo.update_file_score(test_file_a, {
     db_dir = db_dir,
     update_type = "increase",
   })
-  os.time = function() return now_after_30_min end
+  os.time = function()
+    return now_after_30_min
+  end
 
   local fn_transform = transform.get_fn_transform {
     stat_file = false,
@@ -234,7 +245,9 @@ end
 
 T["#get_fn_transform"]["stat_file=true"] = MiniTest.new_set()
 T["#get_fn_transform"]["stat_file=true"]["returns entry for an existing file in the db"] = function()
-  os.time = function() return now end
+  os.time = function()
+    return now
+  end
 
   algo.update_file_score(test_file_a, {
     db_dir = db_dir,
@@ -264,7 +277,9 @@ T["#get_fn_transform"]["stat_file=true"]["returns entry for a file not in the db
 end
 
 T["#get_fn_transform"]["stat_file=true"]["returns nil for nonexistent files in the db"] = function()
-  os.time = function() return now end
+  os.time = function()
+    return now
+  end
 
   algo.update_file_score(test_file_a, {
     db_dir = db_dir,
@@ -284,7 +299,9 @@ T["#get_fn_transform"]["stat_file=true"]["returns nil for nonexistent files in t
 end
 
 T["#get_fn_transform"]["stat_file=true"]["returns nil for directories in the db"] = function()
-  os.time = function() return now end
+  os.time = function()
+    return now
+  end
 
   algo.update_file_score(test_dir_a, {
     db_dir = db_dir,
@@ -304,7 +321,9 @@ end
 
 T["#get_fn_transform"]["combined options"] = MiniTest.new_set()
 T["#get_fn_transform"]["combined options"]["stat_file and display_score for existing file"] = function()
-  os.time = function() return now end
+  os.time = function()
+    return now
+  end
 
   algo.update_file_score(test_file_a, {
     db_dir = db_dir,
@@ -323,7 +342,9 @@ T["#get_fn_transform"]["combined options"]["stat_file and display_score for exis
 end
 
 T["#get_fn_transform"]["combined options"]["stat_file and display_score for nonexistent file in db"] = function()
-  os.time = function() return now end
+  os.time = function()
+    return now
+  end
 
   algo.update_file_score(test_file_a, {
     db_dir = db_dir,

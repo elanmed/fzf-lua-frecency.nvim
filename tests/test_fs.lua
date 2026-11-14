@@ -6,7 +6,6 @@ local root_dir = vim.fs.joinpath(vim.fn.getcwd(), "test-fs")
 local cwd = vim.fs.joinpath(root_dir, "files")
 local test_file = vim.fs.joinpath(cwd, "test.mpack")
 
-
 local function write_file(path, contents)
   vim.fn.mkdir(vim.fs.dirname(path), "p")
   local file = io.open(path, "w")
@@ -26,7 +25,6 @@ local function cleanup()
   vim.fn.delete(root_dir, "rf")
 end
 
-
 local T = MiniTest.new_set {
   hooks = {
     pre_case = cleanup,
@@ -35,7 +33,6 @@ local T = MiniTest.new_set {
       vim.fn.delete(root_dir, "rf")
     end,
   },
-
 }
 T["#read"] = MiniTest.new_set()
 T["#read"]["returns empty table when file is missing"] = function()
@@ -43,7 +40,7 @@ T["#read"]["returns empty table when file is missing"] = function()
 end
 
 T["#read"]["returns decoded table when valid mpack"] = function()
-  local data = { foo = "bar", num = 42, }
+  local data = { foo = "bar", num = 42 }
   write_file(test_file, vim.mpack.encode(data))
   MiniTest.expect.equality(fs.read(test_file), data)
 end
@@ -63,8 +60,8 @@ end
 
 T["#write"] = MiniTest.new_set()
 T["#write"]["writes encoded mpack data when encode = true"] = function()
-  local data = { hello = "world", }
-  fs.write { path = test_file, data = data, encode = true, }
+  local data = { hello = "world" }
+  fs.write { path = test_file, data = data, encode = true }
   local file = io.open(test_file, "r")
   assert(file, "io.open failed!")
   local contents = file:read "*a"
@@ -75,7 +72,7 @@ end
 
 T["#write"]["writes raw string when encode = false"] = function()
   local data = "raw text"
-  fs.write { path = test_file, data = data, encode = false, }
+  fs.write { path = test_file, data = data, encode = false }
   local file = io.open(test_file, "r")
   assert(file, "io.open failed!")
   local contents = file:read "*a"
@@ -93,7 +90,7 @@ T["#write"]["notifies on mkdir failure"] = function()
     return h.vimscript_false
   end
 
-  fs.write { path = test_file, data = "content", encode = false, }
+  fs.write { path = test_file, data = "content", encode = false }
   MiniTest.expect.equality(called_err, true)
 end
 
@@ -107,7 +104,7 @@ T["#write"]["notifies on mpack.encode failure"] = function()
     error "fail!"
   end
 
-  fs.write { path = test_file, data = {}, encode = true, }
+  fs.write { path = test_file, data = {}, encode = true }
   MiniTest.expect.equality(called_err, true)
 end
 

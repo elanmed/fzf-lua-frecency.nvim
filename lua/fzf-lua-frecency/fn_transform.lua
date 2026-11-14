@@ -16,7 +16,9 @@ M.get_fn_transform = function(rpc_opts)
     end
 
     local entry = FzfLua.make_entry.file(abs_file, opts)
-    if not entry then return nil end
+    if not entry then
+      return nil
+    end
 
     if not rpc_opts.all_files and not rpc_opts.display_score and not rpc_opts.stat_file then
       return entry
@@ -24,7 +26,7 @@ M.get_fn_transform = function(rpc_opts)
 
     -- NOTE: filepath may not be absolute, opts.cwd is guaranteed to exist
     if not FzfLua.path.is_absolute(abs_file) then
-      abs_file = FzfLua.path.join({ opts.cwd, abs_file })
+      abs_file = FzfLua.path.join { opts.cwd, abs_file }
     end
 
     local fs = require "fzf-lua-frecency.fs"
@@ -55,14 +57,18 @@ M.get_fn_transform = function(rpc_opts)
     -- only call fs_stat on files from the db, fd/rg files are guaranteed to exist
     if rpc_opts.stat_file and date_at_score_one then
       local stat_result = vim.uv.fs_stat(abs_file)
-      if not stat_result then return nil end
-      if stat_result.type ~= "file" then return nil end
+      if not stat_result then
+        return nil
+      end
+      if stat_result.type ~= "file" then
+        return nil
+      end
     end
 
     if rpc_opts.display_score then
       local score = nil
       if date_at_score_one then
-        score = algo.compute_score { now = now, date_at_score_one = date_at_score_one, }
+        score = algo.compute_score { now = now, date_at_score_one = date_at_score_one }
       end
 
       local formatted_score
