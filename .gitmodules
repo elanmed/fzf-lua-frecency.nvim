@@ -1,9 +1,9 @@
-[submodule "deps/mini.nvim"]
-	path = deps/mini.nvim
-	url = https://github.com/echasnovski/mini.nvim
 [submodule "deps/ts-vimdoc.nvim"]
 	path = deps/ts-vimdoc.nvim
 	url = https://github.com/ibhagwan/ts-vimdoc.nvim
 [submodule "deps/fzf-lua"]
 	path = deps/fzf-lua
 	url = https://github.com/ibhagwan/fzf-lua
+[submodule "deps/mini.test"]
+	path = deps/mini.test
+	url = https://github.com/nvim-mini/mini.test
