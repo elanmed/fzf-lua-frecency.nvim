@@ -59,6 +59,7 @@ M.write = function(opts)
       h.notify_error("ERROR: vim.mpack.encode threw: %s", encoded_data)
     end
   else
+    ---@diagnostic disable-next-line: param-type-mismatch
     file:write(opts.data)
   end
 

@@ -1,6 +1,7 @@
 local h = require "fzf-lua-frecency.helpers"
 local fzf_lua_frecency = require "fzf-lua-frecency.init"
 local fzf_lua = require "fzf-lua"
+local MiniTest = require "mini.test"
 
 local root_dir = vim.fs.joinpath(vim.fn.getcwd(), "test-init")
 local db_dir = vim.fs.joinpath(root_dir, "db-dir")

@@ -1,3 +1,4 @@
+local MiniTest = require "mini.test"
 local h = require "fzf-lua-frecency.helpers"
 
 local T = MiniTest.new_set()

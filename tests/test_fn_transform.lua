@@ -1,6 +1,7 @@
---- @diagnostic disable: duplicate-set-field, return-type-mismatch, missing-return, undefined-field, need-check-nil
+--- @diagnostic disable: duplicate-set-field, undefined-field
 local transform = require "fzf-lua-frecency.fn_transform"
 local algo = require "fzf-lua-frecency.algo"
+local MiniTest = require "mini.test"
 
 local root_dir = vim.fs.joinpath(vim.fn.getcwd(), "test-fn-transform")
 local db_dir = vim.fs.joinpath(root_dir, "db-dir")

@@ -1,7 +1,8 @@
---- @diagnostic disable: duplicate-set-field, missing-parameter
+--- @diagnostic disable: duplicate-set-field
 local algo = require "fzf-lua-frecency.algo"
 local h = require "fzf-lua-frecency.helpers"
 local fs = require "fzf-lua-frecency.fs"
+local MiniTest = require "mini.test"
 
 local root_dir = vim.fs.joinpath(vim.fn.getcwd(), "test-algo")
 local db_dir = vim.fs.joinpath(root_dir, "db-dir")

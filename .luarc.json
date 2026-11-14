@@ -1,7 +1,12 @@
 {
-  "runtime.path": ["?.lua"],
-  "workspace.ignoreSubmodules": false,
-  "diagnostics.globals": ["vim", "FzfLua", "MiniTest"],
-  "diagnostics.disable": ["missing-fields"],
-  "workspace.library": ["$VIMRUNTIME", "${3rd}/luv/library"]
+  "runtime": {
+    "version": "LuaJIT"
+  },
+  "workspace": {
+    "library": ["lua", "$VIMRUNTIME/lua"],
+    "ignoreSubmodules": false
+  },
+  "diagnostics": {
+    "globals": ["FzfLua"]
+  }
 }

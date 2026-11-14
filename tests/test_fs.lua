@@ -1,6 +1,7 @@
 --- @diagnostic disable: duplicate-set-field
 local fs = require "fzf-lua-frecency.fs"
 local h = require "fzf-lua-frecency.helpers"
+local MiniTest = require "mini.test"
 
 local root_dir = vim.fs.joinpath(vim.fn.getcwd(), "test-fs")
 local cwd = vim.fs.joinpath(root_dir, "files")
