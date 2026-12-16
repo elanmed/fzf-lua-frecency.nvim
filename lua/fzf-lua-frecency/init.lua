@@ -190,7 +190,8 @@ M.frecency = function(opts)
     or (function()
       local cat_cmd = table.concat({
         h.IS_WINDOWS and "type" or "cat",
-        vim.fn.shellescape(h.get_native_filepath(sorted_files_path)),
+        h.IS_WINDOWS and ([["%s"]]):format(h.get_native_filepath(sorted_files_path))
+          or vim.fn.shellescape(h.get_native_filepath(sorted_files_path)),
         "2>" .. (h.IS_WINDOWS and "nul" or "/dev/null"), -- in case the file doesn't exist
       }, " ")
       if not all_files then
@@ -202,7 +203,7 @@ M.frecency = function(opts)
         return cat_cmd
       end
 
-      return ("%s %s %s"):format(cat_cmd, h.IS_WINDOWS and "&&" or ";", all_files_cmd)
+      return ("%s %s %s"):format(cat_cmd, h.IS_WINDOWS and "&" or ";", all_files_cmd)
     end)()
 
   -- set title flags (h|i|f) based on hidden/no-ignore/follow flags
